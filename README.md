@@ -38,6 +38,7 @@ I'm Alex, a UK-based builder running **[ideaSquared](https://ideasquared.co.uk)*
 | 🚜 **Muck In** (`game-muck-in`) | Co-op farming game, the first game from Wellyboot Games | Unity | In development |
 | 🏠 [**home-server**](https://github.com/ParagonJenko/home-server) | Homelab as code: Proxmox, Jellyfin + Arrs, Frigate NVR, AdGuard, monitoring | Proxmox, Docker, Cloudflare, Tailscale | Built |
 | 🎮 **Wellyboot Games** | Indie game studio under i2 | Unity | Building its first game |
+| 🏡 **local-property-finder** | Private, self-hosted property search with filters and Discord alerts, running in its own LXC on the homelab | TypeScript, React, SQLite, Docker | Private · in use |
 
 ---
 
@@ -62,8 +63,14 @@ Three React frontends (adopters, rescues, admin) share one Express API, with Pos
 #### Homelab that's safe to hand to an agent
 After a btrfs pool filled up and took containers down with it, I rebuilt the lab from scratch around **20 numbered design rules** in a MUST / WHY / VERIFY format. Root disks live on internal SSDs, backups sit on separate hardware with retention caps, and alerts fire at 80% disk. Services use real wildcard TLS on `*.home.alexjenkinson.com`. Agents get scoped Proxmox tokens with no destroy or format rights, and every shell command needs a human yes.
 
+#### Home Assistant: the house as an integration test
+Home Assistant ties the flat together. Zigbee sensors (Sonoff and Aqara) watch temperature, humidity and water leaks, Eufy cameras feed in, and the robot vacuum runs on automations. The Octopus Energy integration tracks smart-meter usage. Everything is rental-friendly: no drilling, no rewiring.
+
 #### QA mindset, everywhere
-My day job is quality assurance: sampling models in dbt, automated allocators, and owning QA tooling incidents. That shapes how I build: test the boring path, write the runbook, and make failure loud.
+My day job is QA Analyst in operations quality assurance at **Monzo**. I own the QA technical work there: dbt models for QA sampling, Apps Script and Google Sheets allocators, first response on QA infrastructure incidents, and leading migrations off Google Forms and Airtable into internal tools. That shapes how I build: test the boring path, write the runbook, and make failure loud.
+
+#### ideaSquared → limited company
+i2 becomes a UK Ltd in Q1 2027. Rather than winging it, I'm building a **Company kit**: governance and audit-ready documents, templates wherever a document would repeat across ventures, and the calendar of filings and fees. It's split into what only i2 needs and what any spin-out venture can reuse.
 
 ```mermaid
 flowchart LR
@@ -95,10 +102,16 @@ flowchart LR
 | Track | Where | Status |
 |---|---|---|
 | AdoptDontShop closed beta | [adopt-dont-shop](https://github.com/ideaSquared/adopt-dont-shop) | 🟡 Signing up the first rescues |
-| ideaSquared → Ltd | [ideasquared.co.uk](https://ideasquared.co.uk) | 🟡 Before the first rescue goes live |
+| ideaSquared → Ltd | [ideasquared.co.uk](https://ideasquared.co.uk) | 🟡 Q1 2027, Company kit in progress |
 | CreatrGrid | [creatrgrid.com](https://creatrgrid.com) | 🟢 Live beta |
 | Muck In | Wellyboot Games | 🟡 First game in development |
 | Homelab | [home-server](https://github.com/ParagonJenko/home-server) | 🟢 Built |
+
+---
+
+### 🦆 Off the clock
+
+Video games, nice bars, and a growing collection of themed rubber ducks (they double as debugging staff). Big fantasy nerd: seven LOTR tattoos and counting, in a patchwork style.
 
 ---
 
