@@ -74,12 +74,19 @@ My day job is QA Analyst in operations quality assurance at **Monzo**. I own the
 i2 becomes a UK Ltd in Q1 2027. Rather than winging it, I'm building a **Company kit**: governance and audit-ready documents, templates wherever a document would repeat across ventures, and the calendar of filings and fees. It's split into what only i2 needs and what any spin-out venture can reuse.
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial","fontSize":"14px","primaryColor":"#161b2e","primaryTextColor":"#e6edf3","primaryBorderColor":"#7c5cff","lineColor":"#8b949e","clusterBkg":"#0d1117","clusterBorder":"#30363d","edgeLabelBackground":"#0d1117","tertiaryColor":"#0d1117"},"flowchart":{"curve":"basis","padding":14,"nodeSpacing":40,"rankSpacing":50}}}%%
 flowchart LR
-  Dev[Push to main] --> CI[GitHub Actions]
-  CI --> Img[SHA-tagged image → GHCR]
-  Img --> Stg[Netcup staging]
-  Stg -->|promote| Prod[Netcup production]
-  Prod --> Users[Rescues and adopters]
+  Dev(["🧑‍💻 Push to main"]):::start --> CI["⚙️ GitHub Actions"]:::base
+  CI --> Img["📦 SHA-tagged image<br/>GHCR"]:::data
+  Img --> Stg["🧪 Netcup staging"]:::base
+  Stg -->|promote| Prod["🚀 Netcup production"]:::ok
+  Prod --> Users(["🐾 Rescues and adopters"]):::start
+  classDef base fill:#161b2e,stroke:#7c5cff,stroke-width:1.5px,color:#e6edf3
+  classDef start fill:#7c5cff,stroke:#a78bfa,stroke-width:2px,color:#ffffff,font-weight:bold
+  classDef decide fill:#1f2937,stroke:#22d3ee,stroke-width:2px,color:#e6edf3
+  classDef ok fill:#0f2e1f,stroke:#3fb950,stroke-width:2px,color:#aff5b4
+  classDef bad fill:#3a1416,stroke:#f85149,stroke-width:2px,color:#ffdcd7
+  classDef data fill:#0b2a33,stroke:#22d3ee,stroke-width:1.5px,color:#a5f3fc
 ```
 
 ---
@@ -90,67 +97,96 @@ flowchart LR
 Inspired by Monzo's internal Shipper. Each product describes itself in a `ship.yaml`, and the `ship` CLI starts a shared GitHub Actions workflow. The safety rules live in the tool, not in a wiki: production asks you to type the product name, deploys queue behind running checks, and a failed health check rolls back on its own.
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial","fontSize":"14px","primaryColor":"#161b2e","primaryTextColor":"#e6edf3","primaryBorderColor":"#7c5cff","lineColor":"#8b949e","clusterBkg":"#0d1117","clusterBorder":"#30363d","edgeLabelBackground":"#0d1117","tertiaryColor":"#0d1117"},"flowchart":{"curve":"basis","padding":14,"nodeSpacing":40,"rankSpacing":50}}}%%
 flowchart LR
-  Dev(["ship deploy creatrgrid production"]) --> Confirm{"Production?<br/>type the product name"}
-  Confirm --> WF["Shared GitHub Actions workflow"]
-  WF --> Gate["🚦 Gate<br/>on default branch<br/>required checks passed, or queue and wait<br/>live in required envs first<br/>not older than live · not frozen"]
-  Gate --> Build["Build + D1 migrations"]
-  Build --> Deploy["wrangler deploy<br/>Cloudflare Workers"]
-  Deploy --> Health{"Health check"}
-  Health -- "fails" --> RB["Auto-rollback"]
-  Health -- "passes" --> Smoke["Smoke checks"]
-  Smoke --> Discord["💬 Discord: who shipped what"]
+  Dev(["🧑‍💻 ship deploy<br/>creatrgrid production"]):::start --> Confirm{"🚨 Production?<br/>type the name"}:::decide
+  Confirm --> WF["⚙️ Shared GitHub<br/>Actions workflow"]:::base
+  WF --> Gate["🚦 <b>Gate</b><br/>✓ on default branch<br/>✓ checks passed, or queue<br/>✓ live in required envs<br/>✓ newer than live · not frozen"]:::base
+  Gate --> Build["🛠️ Build +<br/>D1 migrations"]:::base
+  Build --> Deploy["☁️ wrangler deploy<br/>Cloudflare Workers"]:::data
+  Deploy --> Health{"🩺 Health<br/>check"}:::decide
+  Health -- "fails" --> RB["⏪ Auto-rollback"]:::bad
+  Health -- "passes" --> Smoke["✅ Smoke checks"]:::ok
+  Smoke --> Discord(["💬 Discord: who<br/>shipped what"]):::start
   RB --> Discord
+  classDef base fill:#161b2e,stroke:#7c5cff,stroke-width:1.5px,color:#e6edf3
+  classDef start fill:#7c5cff,stroke:#a78bfa,stroke-width:2px,color:#ffffff,font-weight:bold
+  classDef decide fill:#1f2937,stroke:#22d3ee,stroke-width:2px,color:#e6edf3
+  classDef ok fill:#0f2e1f,stroke:#3fb950,stroke-width:2px,color:#aff5b4
+  classDef bad fill:#3a1416,stroke:#f85149,stroke-width:2px,color:#ffdcd7
+  classDef data fill:#0b2a33,stroke:#22d3ee,stroke-width:1.5px,color:#a5f3fc
 ```
 
 #### 🔍 agent-idea: logs that are safe to hand to an LLM
 One API for every product's logs, for people and for Claude (via an MCP server). Access comes from your GitHub team membership, and every event is allowlisted, scrubbed and pseudonymised before it leaves the Worker. CI fails if any planted personal data survives the sanitiser.
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial","fontSize":"14px","primaryColor":"#161b2e","primaryTextColor":"#e6edf3","primaryBorderColor":"#7c5cff","lineColor":"#8b949e","clusterBkg":"#0d1117","clusterBorder":"#30363d","edgeLabelBackground":"#0d1117","tertiaryColor":"#0d1117"},"flowchart":{"curve":"basis","padding":14,"nodeSpacing":40,"rankSpacing":50}}}%%
 flowchart LR
-  subgraph Clients
-    CLI["idea CLI"]
-    MCP["idea mcp<br/>Claude Code"]
+  subgraph Clients["👥 Clients"]
+    direction TB
+    CLI["⌨️ idea CLI"]:::base
+    MCP["🤖 idea mcp<br/>Claude Code"]:::base
   end
   CLI -- "gh token" --> API
   MCP -- "gh token" --> API
-  subgraph Worker["Agent Idea API · Cloudflare Worker"]
-    API["Request"] --> Team{"Active member of<br/>the project's GitHub team?"}
-    Team -- "no" --> Deny["403 · names the team"]
-    Team -- "yes" --> Fetch["Fetch logs"]
-    Fetch --> San["🧼 Sanitise<br/>allowlist fields · scrub secrets and PII<br/>HMAC-tag ids · collapse routes"]
+  subgraph Worker["☁️ Agent Idea API · Cloudflare Worker"]
+    direction LR
+    API["📥 Request"]:::base --> Team{"👥 In the project's<br/>GitHub team?"}:::decide
+    Team -- "no" --> Deny["⛔ 403<br/>names the team"]:::bad
+    Team -- "yes" --> Fetch["📡 Fetch logs"]:::base
+    Fetch --> San["🧼 <b>Sanitise</b><br/>allowlist fields<br/>scrub secrets and PII<br/>HMAC-tag ids<br/>collapse routes"]:::ok
   end
-  Fetch --- WL[("Workers Logs")]
-  Fetch --- Loki[("Loki")]
-  Fetch --- GT[("GlitchTip")]
-  Fetch --- GHA[("GitHub Actions")]
-  San --> Out["Sanitised JSON only"]
+  subgraph Sources["🗄️ Log sources"]
+    direction LR
+    WL[("Workers Logs")]:::data
+    Loki[("Loki")]:::data
+    GT[("GlitchTip")]:::data
+    GHA[("GitHub Actions")]:::data
+  end
+  Fetch -.- Sources
+  San --> Out(["✨ Sanitised JSON only"]):::start
+  classDef base fill:#161b2e,stroke:#7c5cff,stroke-width:1.5px,color:#e6edf3
+  classDef start fill:#7c5cff,stroke:#a78bfa,stroke-width:2px,color:#ffffff,font-weight:bold
+  classDef decide fill:#1f2937,stroke:#22d3ee,stroke-width:2px,color:#e6edf3
+  classDef ok fill:#0f2e1f,stroke:#3fb950,stroke-width:2px,color:#aff5b4
+  classDef bad fill:#3a1416,stroke:#f85149,stroke-width:2px,color:#ffdcd7
+  classDef data fill:#0b2a33,stroke:#22d3ee,stroke-width:1.5px,color:#a5f3fc
 ```
 
 #### 🏠 home-server: a homelab that can't take itself down
 Two independent Proxmox hosts and a Pi, each with one job. Backups live on different hardware from what they back up, and everything is reachable by hostname only.
 
 ```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial","fontSize":"14px","primaryColor":"#161b2e","primaryTextColor":"#e6edf3","primaryBorderColor":"#7c5cff","lineColor":"#8b949e","clusterBkg":"#0d1117","clusterBorder":"#30363d","edgeLabelBackground":"#0d1117","tertiaryColor":"#0d1117"},"flowchart":{"curve":"basis","padding":14,"nodeSpacing":40,"rankSpacing":50}}}%%
 flowchart TB
-  Net(("ISP router")) --- S13
-  Net --- S12
-  Net --- Pi
-  subgraph S13["Beelink S13 · Proxmox"]
-    Media["Jellyfin + Arrs + Seerr"]
-    Apps["Custom apps · AMP game servers"]
-    Nginx["Nginx · *.home.alexjenkinson.com"]
+  Net(("🌐 ISP router")):::start
+  TS["🔒 Tailscale"]:::data -.-> Net
+  Net --- S13 & S12 & Pi
+  subgraph S13["🖥️ Beelink S13 · Proxmox"]
+    direction TB
+    Media["🎬 Jellyfin · Arrs · Seerr"]:::base
+    Apps["🧩 Custom apps · AMP games"]:::base
+    Nginx["🔐 Nginx<br/>*.home.alexjenkinson.com"]:::base
   end
-  subgraph S12["Beelink S12 Pro · Proxmox"]
-    Frigate["Frigate + go2rtc"]
-    PBS["Proxmox Backup Server"]
+  subgraph S12["🖥️ Beelink S12 Pro · Proxmox"]
+    direction TB
+    Frigate["📹 Frigate + go2rtc"]:::base
+    PBS["💾 Proxmox Backup Server"]:::ok
   end
-  subgraph Pi["Raspberry Pi"]
-    AdGuard["AdGuard · split-horizon DNS"]
-    Mon["Monitoring · 80% disk alerts"]
+  subgraph Pi["🍓 Raspberry Pi"]
+    direction TB
+    AdGuard["🛡️ AdGuard<br/>split-horizon DNS"]:::base
+    Mon["📈 Monitoring<br/>80% disk alerts"]:::data
   end
-  S13 -. "nightly backups" .-> PBS
-  Cams["4× Eufy cameras"] --> Frigate
-  TS["Tailscale"] -.-> Net
+  Cams["📷 4× Eufy cameras"]:::data --> Frigate
+  Media -. "backups" .-> PBS
+  classDef base fill:#161b2e,stroke:#7c5cff,stroke-width:1.5px,color:#e6edf3
+  classDef start fill:#7c5cff,stroke:#a78bfa,stroke-width:2px,color:#ffffff,font-weight:bold
+  classDef decide fill:#1f2937,stroke:#22d3ee,stroke-width:2px,color:#e6edf3
+  classDef ok fill:#0f2e1f,stroke:#3fb950,stroke-width:2px,color:#aff5b4
+  classDef bad fill:#3a1416,stroke:#f85149,stroke-width:2px,color:#ffdcd7
+  classDef data fill:#0b2a33,stroke:#22d3ee,stroke-width:1.5px,color:#a5f3fc
 ```
 
 ---
