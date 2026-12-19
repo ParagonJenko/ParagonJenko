@@ -46,7 +46,8 @@ I'm Alex, a UK-based builder running **[ideaSquared](https://ideasquared.co.uk)*
 
 | If you want to… | Use |
 |---|---|
-| Ship releases from a repo with less ceremony | [`shipper`](https://github.com/ideaSquared/shipper) (MIT) |
+| Deploy, roll back or freeze any product with one command and safety gates built in | [`shipper`](https://github.com/ideaSquared/shipper) (MIT) |
+| Read sanitised production logs from the CLI or Claude, gated by GitHub team | [`agent-idea`](https://github.com/ideaSquared/agent-idea) |
 | Bootstrap shared engineering standards across repos | [`eng`](https://github.com/ideaSquared/eng) (MIT) |
 | See a computer-aided dispatch demo | [`demo-computer-aided-dispatch`](https://github.com/ideaSquared/demo-computer-aided-dispatch) (MIT) |
 | Make giant multi-line emoji in Slack | [`slackbot-multiline-emoji-js`](https://github.com/ParagonJenko/slackbot-multiline-emoji-js) |
@@ -72,14 +73,26 @@ My day job is QA Analyst in operations quality assurance at **Monzo**. I own the
 #### ideaSquared → limited company
 i2 becomes a UK Ltd in Q1 2027. Rather than winging it, I'm building a **Company kit**: governance and audit-ready documents, templates wherever a document would repeat across ventures, and the calendar of filings and fees. It's split into what only i2 needs and what any spin-out venture can reuse.
 
-```mermaid
-flowchart LR
-  Dev[Push to main] --> CI[GitHub Actions]
-  CI --> Img[SHA-tagged image → GHCR]
-  Img --> Stg[Netcup staging]
-  Stg -->|promote| Prod[Netcup production]
-  Prod --> Users[Rescues and adopters]
-```
+<p align="center"><img src="./assets/diagram-ads.svg" alt="AdoptDontShop deploy pipeline" width="100%"></p>
+
+---
+
+### 🗺️ Systems
+
+#### 🚢 shipper: one way to deploy every i2 product
+Inspired by Monzo's internal Shipper. Each product describes itself in a `ship.yaml`, and the `ship` CLI starts a shared GitHub Actions workflow. The safety rules live in the tool, not in a wiki: production asks you to type the product name, deploys queue behind running checks, and a failed health check rolls back on its own.
+
+<p align="center"><img src="./assets/diagram-shipper.svg" alt="shipper deploy flow" width="100%"></p>
+
+#### 🔍 agent-idea: logs that are safe to hand to an LLM
+One API for every product's logs, for people and for Claude (via an MCP server). Access comes from your GitHub team membership, and every event is allowlisted, scrubbed and pseudonymised before it leaves the Worker. CI fails if any planted personal data survives the sanitiser.
+
+<p align="center"><img src="./assets/diagram-agent-idea.svg" alt="agent-idea sanitised log pipeline" width="100%"></p>
+
+#### 🏠 home-server: a homelab that can't take itself down
+Two independent Proxmox hosts and a Pi, each with one job. Backups live on different hardware from what they back up, and everything is reachable by hostname only.
+
+<p align="center"><img src="./assets/diagram-home-server.svg" alt="home-server homelab layout" width="100%"></p>
 
 ---
 
