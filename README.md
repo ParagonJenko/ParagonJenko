@@ -46,7 +46,8 @@ I'm Alex, a UK-based builder running **[ideaSquared](https://ideasquared.co.uk)*
 
 | If you want to… | Use |
 |---|---|
-| Ship releases from a repo with less ceremony | [`shipper`](https://github.com/ideaSquared/shipper) (MIT) |
+| Deploy, roll back or freeze any product with one command and safety gates built in | [`shipper`](https://github.com/ideaSquared/shipper) (MIT) |
+| Read sanitised production logs from the CLI or Claude, gated by GitHub team | [`agent-idea`](https://github.com/ideaSquared/agent-idea) |
 | Bootstrap shared engineering standards across repos | [`eng`](https://github.com/ideaSquared/eng) (MIT) |
 | See a computer-aided dispatch demo | [`demo-computer-aided-dispatch`](https://github.com/ideaSquared/demo-computer-aided-dispatch) (MIT) |
 | Make giant multi-line emoji in Slack | [`slackbot-multiline-emoji-js`](https://github.com/ParagonJenko/slackbot-multiline-emoji-js) |
@@ -79,6 +80,77 @@ flowchart LR
   Img --> Stg[Netcup staging]
   Stg -->|promote| Prod[Netcup production]
   Prod --> Users[Rescues and adopters]
+```
+
+---
+
+### 🗺️ Systems
+
+#### 🚢 shipper: one way to deploy every i2 product
+Inspired by Monzo's internal Shipper. Each product describes itself in a `ship.yaml`, and the `ship` CLI starts a shared GitHub Actions workflow. The safety rules live in the tool, not in a wiki: production asks you to type the product name, deploys queue behind running checks, and a failed health check rolls back on its own.
+
+```mermaid
+flowchart LR
+  Dev(["ship deploy creatrgrid production"]) --> Confirm{"Production?<br/>type the product name"}
+  Confirm --> WF["Shared GitHub Actions workflow"]
+  WF --> Gate["🚦 Gate<br/>on default branch<br/>required checks passed, or queue and wait<br/>live in required envs first<br/>not older than live · not frozen"]
+  Gate --> Build["Build + D1 migrations"]
+  Build --> Deploy["wrangler deploy<br/>Cloudflare Workers"]
+  Deploy --> Health{"Health check"}
+  Health -- "fails" --> RB["Auto-rollback"]
+  Health -- "passes" --> Smoke["Smoke checks"]
+  Smoke --> Discord["💬 Discord: who shipped what"]
+  RB --> Discord
+```
+
+#### 🔍 agent-idea: logs that are safe to hand to an LLM
+One API for every product's logs, for people and for Claude (via an MCP server). Access comes from your GitHub team membership, and every event is allowlisted, scrubbed and pseudonymised before it leaves the Worker. CI fails if any planted personal data survives the sanitiser.
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    CLI["idea CLI"]
+    MCP["idea mcp<br/>Claude Code"]
+  end
+  CLI -- "gh token" --> API
+  MCP -- "gh token" --> API
+  subgraph Worker["Agent Idea API · Cloudflare Worker"]
+    API["Request"] --> Team{"Active member of<br/>the project's GitHub team?"}
+    Team -- "no" --> Deny["403 · names the team"]
+    Team -- "yes" --> Fetch["Fetch logs"]
+    Fetch --> San["🧼 Sanitise<br/>allowlist fields · scrub secrets and PII<br/>HMAC-tag ids · collapse routes"]
+  end
+  Fetch --- WL[("Workers Logs")]
+  Fetch --- Loki[("Loki")]
+  Fetch --- GT[("GlitchTip")]
+  Fetch --- GHA[("GitHub Actions")]
+  San --> Out["Sanitised JSON only"]
+```
+
+#### 🏠 home-server: a homelab that can't take itself down
+Two independent Proxmox hosts and a Pi, each with one job. Backups live on different hardware from what they back up, and everything is reachable by hostname only.
+
+```mermaid
+flowchart TB
+  Net(("ISP router")) --- S13
+  Net --- S12
+  Net --- Pi
+  subgraph S13["Beelink S13 · Proxmox"]
+    Media["Jellyfin + Arrs + Seerr"]
+    Apps["Custom apps · AMP game servers"]
+    Nginx["Nginx · *.home.alexjenkinson.com"]
+  end
+  subgraph S12["Beelink S12 Pro · Proxmox"]
+    Frigate["Frigate + go2rtc"]
+    PBS["Proxmox Backup Server"]
+  end
+  subgraph Pi["Raspberry Pi"]
+    AdGuard["AdGuard · split-horizon DNS"]
+    Mon["Monitoring · 80% disk alerts"]
+  end
+  S13 -. "nightly backups" .-> PBS
+  Cams["4× Eufy cameras"] --> Frigate
+  TS["Tailscale"] -.-> Net
 ```
 
 ---
