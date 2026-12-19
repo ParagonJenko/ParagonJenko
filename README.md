@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/ParagonJenko/ParagonJenko/main/banner-dark.svg?v=20261219" alt="Alex Jenkinson — Builder at ideaSquared" width="100%">
+  <img src="./banner-dark.svg" alt="Alex Jenkinson — Builder at ideaSquared" width="100%">
 </p>
 
 I'm Alex, a UK-based builder running **[ideaSquared](https://ideasquared.co.uk)** (i2), a small venture studio that ships open-source and indie products, and now games too: **Wellyboot Games** is building its first game, **Muck In**, a co-op farming game. By day I work in quality assurance; evenings and weekends go into products, games and a homelab.
