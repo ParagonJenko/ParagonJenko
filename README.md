@@ -35,7 +35,7 @@ I'm Alex, a UK-based builder running **[ideaSquared](https://ideasquared.co.uk)*
 | 🐾 [**AdoptDontShop**](https://github.com/ideaSquared/adopt-dont-shop) | Pet adoption platform for UK rescues: listings, applications, rescue verification | 3× React apps, Node/Express, PostgreSQL, Redis, Nginx | Pre-alpha · closed beta Q1 2027 |
 | 🎨 [**CreatrGrid**](https://creatrgrid.com) | Creator websites that update themselves | TypeScript | Live beta |
 | 🎬 [**Pairflix**](https://github.com/ideaSquared/pairflix) | Watch-together picker for couples and friends | TypeScript | Parked |
-| 🚜 **Muck In** (`game-muck-in`) | Co-op farming game, the first game from Wellyboot Games | Unity | In development |
+| 🚜 **Muck In** (`game-muck-in`) | Co-op farming game, the first game from Wellyboot Games | Unity | Alpha · private playtests |
 | 🏠 [**home-server**](https://github.com/ParagonJenko/home-server) | Homelab as code: Proxmox, Jellyfin + Arrs, Frigate NVR, AdGuard, monitoring | Proxmox, Docker, Cloudflare, Tailscale | Built |
 | 🎮 **Wellyboot Games** | Indie game studio under i2 | Unity | Building its first game |
 | 🏡 **local-property-finder** | Private, self-hosted property search with filters and Discord alerts, running in its own LXC on the homelab | TypeScript, React, SQLite, Docker | Private · in use |
@@ -117,7 +117,7 @@ Two independent Proxmox hosts and a Pi, each with one job. Backups live on diffe
 | AdoptDontShop closed beta | [adopt-dont-shop](https://github.com/ideaSquared/adopt-dont-shop) | 🟡 Signing up the first rescues |
 | ideaSquared → Ltd | [ideasquared.co.uk](https://ideasquared.co.uk) | 🟡 Q1 2027, Company kit in progress |
 | CreatrGrid | [creatrgrid.com](https://creatrgrid.com) | 🟢 Live beta |
-| Muck In | Wellyboot Games | 🟡 First game in development |
+| Muck In | Wellyboot Games | 🟡 Alpha, in private playtests |
 | Homelab | [home-server](https://github.com/ParagonJenko/home-server) | 🟢 Built |
 
 ---
